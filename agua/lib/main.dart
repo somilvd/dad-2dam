@@ -39,10 +39,24 @@ class _PantallaAguaState extends State<PantallaAgua> {
             // ✏️
             Expanded(child: Center(child: Vaso(bebido: bebido, objetivo: objetivo,))),
             BotonesBebida(onBeber: (cantidad) {setState(() {
-              bebido += cantidad;
+              if (bebido < objetivo) {
+                bebido += cantidad;
+              }
             });},),
             const SizedBox(height: 12),
-            const AjusteObjetivo(),
+            AjusteObjetivo(onSumar: () {
+              setState(() {
+                if(objetivo < 4000) {
+                  objetivo += 250;
+                }
+              });
+            }, onRestar: () {
+              setState(() {
+                if(objetivo > 1000) {
+                  objetivo -= 250;
+                }
+              });
+            }, objetivo: objetivo,),
             const SizedBox(height: 8),
             BotonNuevoDia(onResetear: () {setState(() {
               bebido = 0;
@@ -152,7 +166,7 @@ class BotonesBebida extends StatelessWidget {
         Expanded(
           child: FilledButton(
             style: estilo,
-            onPressed: () {onBeber(500);}, // ✏️
+            onPressed: () {onBeber(500);},
             child: const Column(
               children: [
                 Icon(Icons.water_drop, size: 32),
@@ -168,12 +182,15 @@ class BotonesBebida extends StatelessWidget {
 }
 
 class AjusteObjetivo extends StatelessWidget {
-  const AjusteObjetivo({super.key});
+
+  final int objetivo;
+  final VoidCallback onSumar;
+  final VoidCallback onRestar;
+  const AjusteObjetivo({super.key, required this.onSumar, required this.onRestar, required this.objetivo});
 
   @override
   Widget build(BuildContext context) {
-    // ✏️
-    const objetivo = 2000;
+    
     return Card(
       color: Colors.white,
       elevation: 0,
@@ -187,15 +204,12 @@ class AjusteObjetivo extends StatelessWidget {
             const SizedBox(width: 8),
             const Expanded(child: Text('Objetivo diario')),
             IconButton(
-              onPressed: () {}, // ✏️
+              onPressed: onRestar,
               icon: const Icon(Icons.remove),
             ),
-            Text(
-              '$objetivo ml',
-              style: const TextStyle(fontWeight: FontWeight.bold, color: azulOscuro),
-            ),
+            Text('de $objetivo ml', style: const TextStyle(color: azulOscuro)),
             IconButton(
-              onPressed: () {}, // ✏️
+              onPressed: onSumar,
               icon: const Icon(Icons.add),
             ),
           ],

@@ -1,66 +1,39 @@
 import 'package:flutter/material.dart';
 
-void main() => runApp(const MaterialApp(home: PantallaCompra()));
+class ContadorEntradas extends StatefulWidget {
+  final String artista;
+  final int maximo;
 
-class PantallaCompra extends StatefulWidget {
-  const PantallaCompra({super.key});
+  const ContadorEntradas({super.key, required this.artista, this.maximo = 4});
 
   @override
-  State<PantallaCompra> createState() => _PantallaCompraState();
+  State<ContadorEntradas> createState() => _ContadorEntradasState();
 }
 
-class _PantallaCompraState extends State<PantallaCompra> {
-  static const double precio = 25;
+class _ContadorEntradasState extends State<ContadorEntradas> {
   int cantidad = 0;
-  bool comprado = false;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Entradas Sonora')),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    return Column(
+      children: [
+        Text(widget.artista),
+        Text('Entradas: $cantidad'),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SelectorEntradas(cantidad: cantidad, onCambio: (nuevo) {setState(() {
-              cantidad = nuevo;
-            });}, onComprar: () {setState(() {
-              comprado = true;
-            });},),
-            Text('Total: ${cantidad * precio} €'),
-            if (comprado) const Text('¡Entradas compradas!'),
+            IconButton(
+              icon: const Icon(Icons.remove),
+              onPressed: cantidad > 0 ? () => setState(() => cantidad--) : null,
+            ),
+            IconButton(
+              icon: const Icon(Icons.add),
+              onPressed:
+                  cantidad < widget.maximo ? () => setState(() => cantidad++) : null,
+            ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class SelectorEntradas extends StatelessWidget {
-  final int cantidad;
-  final Function(int) onCambio;
-  final VoidCallback onComprar;
-  const SelectorEntradas({super.key, required this.cantidad, required this.onCambio, required this.onComprar});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          icon: const Icon(Icons.remove),
-          onPressed: () {
-            if(cantidad > 0) {
-              onCambio(cantidad - 1);
-            }
-          },
-        ),
-        Text('$cantidad'),
-        IconButton(
-          icon: const Icon(Icons.add),
-          onPressed: () {onCambio(cantidad + 1);},
-        ),
-        ElevatedButton(onPressed: () {onComprar();}, child: const Text('Comprar')),
+        if (cantidad == widget.maximo) const Text('Máximo alcanzado'),
       ],
     );
   }
