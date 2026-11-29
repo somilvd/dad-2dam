@@ -3,31 +3,42 @@ import 'dart:math'; // Random: números al azar
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-class SombreroNotificador extends ChangeNotifier {
-  Map<String, int> recuento = {
+void main() {
+  runApp(ChangeNotifierProvider(create: (context) => NotificadorSombrero(), child: SombreroApp(),));
+}
+
+class NotificadorSombrero extends ChangeNotifier {
+  final List<String> casas = [
+    'Gryffindor',
+    'Hufflepuff',
+    'Ravenclaw',
+    'Slytherin',
+  ];
+
+  String ultimaCasa = '¿?';
+
+  Map<String, int> contadores = {
     'Gryffindor': 0,
     'Hufflepuff': 0,
     'Ravenclaw': 0,
     'Slytherin': 0,
   };
 
-  void sumar(String casa) {
-    recuento[casa] = recuento[casa]! + 1;
+  void seleccionar() {
+    ultimaCasa = casas[Random().nextInt(4)];
+    contadores[ultimaCasa] = contadores[ultimaCasa]! + 1;
     notifyListeners();
   }
 
-  void seleccionar() {
-    Random().nextInt(4); 
-  }
-}
+  void reiniciar() {
+    ultimaCasa = '¿?';
 
-void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (context) => SombreroNotificador(),
-      child: const SombreroApp(),
-    ),
-  );
+    for (final casa in casas) {
+      contadores[casa] = 0;
+    }
+
+    notifyListeners();
+  }
 }
 
 class SombreroApp extends StatelessWidget {
@@ -65,29 +76,31 @@ class ResultadoSombrero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+     final ultimaCasa = context.watch<NotificadorSombrero>().ultimaCasa;
     return Column(
       children: [
         const Text('🎩', style: TextStyle(fontSize: 72)),
-        Text('¿?', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
+        Text(ultimaCasa, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold)),
       ],
     );
   }
 }
+
 
 class RecuentoCasas extends StatelessWidget {
   const RecuentoCasas({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const casas = ['Gryffindor', 'Hufflepuff', 'Ravenclaw', 'Slytherin'];
+    final notificador = context.watch<NotificadorSombrero>();
     return Card(
       child: Column(
         children: [
-          for (final casa in casas)
+          for (final casa in notificador.casas)
             ListTile(
               leading: const Icon(Icons.shield),
               title: Text(casa),
-              trailing: const Text('0', style: TextStyle(fontSize: 20)),
+              trailing: Text('${notificador.contadores[casa]}', style: TextStyle(fontSize: 20)),
             ),
         ],
       ),
@@ -97,11 +110,11 @@ class RecuentoCasas extends StatelessWidget {
 
 class BotonSeleccionar extends StatelessWidget {
   const BotonSeleccionar({super.key});
+
   @override
   Widget build(BuildContext context) {
-    final boton = context.read<SombreroNotificador>();
     return FilledButton.icon(
-      onPressed: () {},
+      onPressed: context.read<NotificadorSombrero>().seleccionar,
       icon: const Icon(Icons.auto_awesome),
       label: const Text('Seleccionar'),
     );
@@ -114,7 +127,7 @@ class BotonReiniciar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return OutlinedButton(
-      onPressed: () {},
+      onPressed: context.read<NotificadorSombrero>().reiniciar,
       child: const Text('Reiniciar'),
     );
   }

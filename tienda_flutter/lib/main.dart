@@ -7,7 +7,7 @@ void main() {
 class TarjetaProducto extends StatelessWidget {
   final String nombre;
   final int precio;
-  final void Function(int) onComprar;
+  final bool Function(int) onComprar;
 
   const TarjetaProducto({
     super.key,
@@ -16,13 +16,17 @@ class TarjetaProducto extends StatelessWidget {
     required this.onComprar,
   });
   @override
-  Widget build(BuildContext contet) {
+  Widget build(BuildContext context) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [Text(nombre), Text('$precio euros')],
+          children: [Text(nombre), Text('$precio euros'), ElevatedButton(onPressed: () {
+            final comprado = onComprar(precio);
+
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(comprado ? 'Compra realizada' : 'Saldo insuficiente')));
+          }, child: Text('Comprar'))],
         ),
       ),
     );
@@ -38,15 +42,13 @@ class Tienda extends StatefulWidget {
 class _TiendaState extends State<Tienda> {
   int saldo = 20;
 
-  void comprar(int precio) {
-    if (saldo < precio) return;
-    if (saldo >= precio) {
+  bool comprar(int precio) {
+    if (saldo < precio) return false;
       setState(() {
-        if (saldo >= 2) {
-          saldo -= 2;
-        }
+        saldo -= precio;
       });
-    }
+      return true;
+    
   }
 
   @override
@@ -54,32 +56,11 @@ class _TiendaState extends State<Tienda> {
     return Scaffold(
       appBar: AppBar(title: const Text('La tienda de clase')),
       body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Text('Saldo: $saldo euros'),
-            TarjetaProducto(
-              onComprar: () {
-                comprar(2);
-              },
-              nombre: 'Pegatina',
-              precio: 2,
-            ),
-            TarjetaProducto(
-              onComprar: () {
-                comprar(5);
-              },
-              nombre: 'Libreta',
-              precio: 5,
-            ),
-            TarjetaProducto(
-              onComprar: () {
-                comprar(12);
-              },
-              nombre: 'Camiseta',
-              precio: 12,
-            ),
-          ],
-        ),
+        child: Column(children: [Text('Saldo: $saldo euros'),
+        TarjetaProducto(nombre: 'Pegatina', precio: 2, onComprar: comprar),
+        TarjetaProducto(nombre: 'Libreta', precio: 5, onComprar: comprar),
+        TarjetaProducto(nombre: 'Camiseta', precio: 12, onComprar: comprar)
+        ]),
       ),
     );
   }
